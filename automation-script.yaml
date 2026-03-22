@@ -1,0 +1,48 @@
+alias: SSL Certificate Expiry Alert
+description: ""
+triggers:
+  - trigger: time
+    at: "12:30:00"
+  - trigger: time
+    at: "00:30:00"
+  - trigger: time
+    at: "03:13:00"
+    enabled: false
+conditions:
+  - condition: numeric_state
+    entity_id: sensor.replace_with_your_entity_id_cert_expiry
+    below: 21
+    value_template: >-
+      {{ ((as_timestamp(states('sensor.replace_with_your_entity_id_cert_expiry')) -
+      now().timestamp()) / 86400) }}
+actions:
+  - action: script.notification
+    metadata: {}
+    data:
+      title: >-
+        SSL certificate is expiring! Days left: {{
+        ((as_timestamp(states('sensor.replace_with_your_entity_id_cert_expiry')) -
+        now().timestamp()) / 86400) }}
+      message: >-
+        SSL certificate is going to expire in {{
+        ((as_timestamp(states('sensor.replace_with_your_entity_id_cert_expiry')) -
+        now().timestamp()) / 86400) }}
+  - action: light.turn_on
+    metadata: {}
+    target:
+      entity_id:
+        - light.gaint_led_at_bed
+        - light.tube_light
+        - light.computer
+    data:
+      brightness_pct: 100
+      color_name: sandybrown
+  - action: script.log_to_logbook
+    metadata: {}
+    data:
+      custom_name: >-
+        SSL Certificate Expiry Alert Days Left: {{
+        ((as_timestamp(states('sensor.replace_with_your_entity_id_cert_expiry')) -
+        now().timestamp()) / 86400) }}
+      custom_msg: ""
+mode: single

@@ -1,0 +1,7 @@
+This is what to do if you cant access the https of your home assistant hub anymore.  
+have to ssh in and do those commands.  only work, if you have sshd enabled on your HA.   
+
+ha addons update core_letsencrypt
+ha addons restart core_letsencrypt
+ha core restart
+
